@@ -1,0 +1,478 @@
+{
+  "info": {
+    "name": "Restaurant Table Reservation & Menu Management System (RMS)",
+    "description": "End-to-end API verification collection covering CRUD for all 5 entities, dashboard summary, table availability, overlap rejection (409), over-capacity rejection (422), invalid input validation (400), and cancel-then-rebook.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Dashboard & Health",
+      "item": [
+        {
+          "name": "GET Dashboard Summary",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Contains occupancy and counts', () => {",
+                  "  pm.expect(body).to.have.property('todayReservationCount');",
+                  "  pm.expect(body).to.have.property('tableOccupancy');",
+                  "  pm.expect(body).to.have.property('totalCustomers');",
+                  "  pm.expect(body).to.have.property('totalMenuItems');",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/dashboard/summary"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Menu Categories CRUD",
+      "item": [
+        {
+          "name": "POST Create Menu Category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Location header is set', () => pm.response.to.have.header('Location'));",
+                  "const body = pm.response.json();",
+                  "pm.environment.set('categoryId', body.categoryId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryName\": \"Chef Tasting Specials\",\n  \"description\": \"Limited evening seasonal dishes\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/menu-categories"
+          }
+        },
+        {
+          "name": "GET List Menu Categories (Search + Pagination)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns paginated content', () => pm.expect(pm.response.json().content).to.be.an('array'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/menu-categories?page=0&size=10&sort=categoryName,asc&q=Chef"
+          }
+        },
+        {
+          "name": "PUT Update Menu Category",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"categoryName\": \"Chef Tasting Specials\",\n  \"description\": \"Updated seasonal tasting menu\",\n  \"active\": true\n}"
+            },
+            "url": "{{baseUrl}}/menu-categories/{{categoryId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Menu Items CRUD",
+      "item": [
+        {
+          "name": "POST Create Menu Item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('menuItemId', pm.response.json().menuItemId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemCode\": \"TST-901\",\n  \"itemName\": \"Saffron Lobster Ravioli\",\n  \"categoryId\": {{categoryId}},\n  \"price\": 29.50,\n  \"dietaryLabel\": \"NON_VEG\",\n  \"availabilityStatus\": \"AVAILABLE\"\n}"
+            },
+            "url": "{{baseUrl}}/menu-items"
+          }
+        },
+        {
+          "name": "GET List Menu Items (Filtered)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/menu-items?q=Lobster&availabilityStatus=AVAILABLE"
+          }
+        },
+        {
+          "name": "PUT Update Menu Item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Price updated', () => pm.expect(pm.response.json().price).to.eql(31.0));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"itemCode\": \"TST-901\",\n  \"itemName\": \"Saffron Lobster Ravioli\",\n  \"categoryId\": {{categoryId}},\n  \"price\": 31.00,\n  \"dietaryLabel\": \"NON_VEG\",\n  \"availabilityStatus\": \"AVAILABLE\"\n}"
+            },
+            "url": "{{baseUrl}}/menu-items/{{menuItemId}}"
+          }
+        },
+        {
+          "name": "DELETE Category With Items Blocked (Expect 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 409 Conflict', () => pm.response.to.have.status(409));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/menu-categories/{{categoryId}}"
+          }
+        },
+        {
+          "name": "DELETE Menu Item (Expect 204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 204 No Content', () => pm.response.to.have.status(204));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/menu-items/{{menuItemId}}"
+          }
+        },
+        {
+          "name": "DELETE Empty Menu Category (Expect 204)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 204 No Content', () => pm.response.to.have.status(204));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/menu-categories/{{categoryId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Dining Tables & Customers CRUD",
+      "item": [
+        {
+          "name": "POST Create Dining Table",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('tableId', pm.response.json().tableId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tableNumber\": \"T99\",\n  \"seatingCapacity\": 4,\n  \"sectionName\": \"Garden Terrace\",\n  \"tableStatus\": \"AVAILABLE\"\n}"
+            },
+            "url": "{{baseUrl}}/dining-tables"
+          }
+        },
+        {
+          "name": "POST Register Customer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('customerId', pm.response.json().customerId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"Liam Patel\",\n  \"phone\": \"9811223344\",\n  \"email\": \"liam.patel@example.com\",\n  \"notes\": \"Prefers outdoor seating\"\n}"
+            },
+            "url": "{{baseUrl}}/customers"
+          }
+        },
+        {
+          "name": "POST Invalid Customer Input (Expect 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('fieldErrors populated', () => pm.expect(pm.response.json().fieldErrors.length).to.be.above(0));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerName\": \"A\",\n  \"phone\": \"1234\",\n  \"email\": \"invalid-email\"\n}"
+            },
+            "url": "{{baseUrl}}/customers"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Reservations & Business Rules Verification",
+      "item": [
+        {
+          "name": "GET Check Table Availability",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Returns array of free tables', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/reservations/availability?date={{bookingDate}}&startTime=18:00:00&endTime=19:30:00&guests=4"
+          }
+        },
+        {
+          "name": "POST Create Reservation (Expect 201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Status is BOOKED', () => pm.expect(pm.response.json().status).to.eql('BOOKED'));",
+                  "pm.environment.set('reservationId', pm.response.json().reservationId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{customerId}},\n  \"tableId\": {{tableId}},\n  \"reservationDate\": \"{{bookingDate}}\",\n  \"startTime\": \"18:00:00\",\n  \"endTime\": \"19:30:00\",\n  \"guestCount\": 4,\n  \"specialRequest\": \"Garden view table\"\n}"
+            },
+            "url": "{{baseUrl}}/reservations"
+          }
+        },
+        {
+          "name": "POST Overlapping Reservation (Expect 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 409 Conflict', () => pm.response.to.have.status(409));",
+                  "pm.test('Mentions overlap', () => pm.expect(pm.response.json().message.toLowerCase()).to.include('overlap'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{customerId}},\n  \"tableId\": {{tableId}},\n  \"reservationDate\": \"{{bookingDate}}\",\n  \"startTime\": \"19:00:00\",\n  \"endTime\": \"20:30:00\",\n  \"guestCount\": 2\n}"
+            },
+            "url": "{{baseUrl}}/reservations"
+          }
+        },
+        {
+          "name": "POST Over-Capacity Reservation (Expect 422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 422 Unprocessable Entity', () => pm.response.to.have.status(422));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{customerId}},\n  \"tableId\": {{tableId}},\n  \"reservationDate\": \"{{bookingDate}}\",\n  \"startTime\": \"20:00:00\",\n  \"endTime\": \"21:30:00\",\n  \"guestCount\": 8\n}"
+            },
+            "url": "{{baseUrl}}/reservations"
+          }
+        },
+        {
+          "name": "PUT Update Reservation Excluding Self (Expect 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Updated time applied', () => pm.expect(pm.response.json().startTime).to.include('18:30'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{customerId}},\n  \"tableId\": {{tableId}},\n  \"reservationDate\": \"{{bookingDate}}\",\n  \"startTime\": \"18:30:00\",\n  \"endTime\": \"20:00:00\",\n  \"guestCount\": 4,\n  \"specialRequest\": \"Rescheduled by 30 minutes\"\n}"
+            },
+            "url": "{{baseUrl}}/reservations/{{reservationId}}"
+          }
+        },
+        {
+          "name": "PATCH Cancel Reservation (Frees Slot - Expect 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Status is CANCELLED', () => pm.expect(pm.response.json().status).to.eql('CANCELLED'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "url": "{{baseUrl}}/reservations/{{reservationId}}/cancel"
+          }
+        },
+        {
+          "name": "POST Rebook Same Slot After Cancellation (Expect 201)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status is 201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Rebooked successfully', () => pm.expect(pm.response.json().status).to.eql('BOOKED'));",
+                  "pm.environment.set('reservationId', pm.response.json().reservationId);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customerId\": {{customerId}},\n  \"tableId\": {{tableId}},\n  \"reservationDate\": \"{{bookingDate}}\",\n  \"startTime\": \"18:30:00\",\n  \"endTime\": \"20:00:00\",\n  \"guestCount\": 4,\n  \"specialRequest\": \"Rebooked freed slot\"\n}"
+            },
+            "url": "{{baseUrl}}/reservations"
+          }
+        }
+      ]
+    }
+  ]
+}

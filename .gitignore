@@ -1,0 +1,20 @@
+# Dependencies & Build Outputs
+node_modules/
+/frontend/dist/
+/frontend/.angular/
+/backend/target/
+/backend/build/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# IDE & OS Files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+*.swp
