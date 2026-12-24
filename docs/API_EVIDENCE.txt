@@ -1,0 +1,308 @@
+======================================================================
+1. GET — Dashboard Summary (Expected 200 OK)
+REQUEST : GET http://localhost:8080/api/dashboard/summary
+RESPONSE: HTTP 200 
+BODY    :
+{
+  "todayReservationCount": 2,
+  "byStatusCounts": {
+    "BOOKED": 2,
+    "CHECKED_IN": 0,
+    "COMPLETED": 0,
+    "CANCELLED": 0,
+    "NO_SHOW": 0
+  },
+  "tableOccupancy": {
+    "totalTables": 10,
+    "available": 4,
+    "reserved": 4,
+    "occupied": 1,
+    "inactive": 1
+  },
+  "todayReservations": [
+    {
+      "reservationId": 13,
+      "reservationCode": "RSV-20261220-0001",
+      "customerId": 10,
+      "customerName": "Elena Petrova",
+      "customerPhone": "9876543219",
+      "tableId": 6,
+      "tableNumber": "T06",
+      "tableSection": "Main Hall",
+      "tableCapacity": 6,
+      "reservationDate": "2026-12-20",
+      "startTime": "13:00:00",
+      "endTime": "14:30:00",
+      "guestCount": 5,
+      "status": "BOOKED",
+      "specialRequest": "One high chair needed"
+    },
+    {
+      "reservationId": 14,
+      "reservationCode": "RSV-20261220-0002",
+      "customerId": 2,
+      "customerName": "Maya Lin",
+      "customerPhone": "9876543211",
+      "tableId": 1,
+      "tableNumber": "T01",
+      "tableSection": "Window",
+      "tableCapacity": 2,
+      "reservationDate": "2026-12-20",
+      "startTime": "19:30:00",
+      "endTime": "21:00:00",
+      "guestCount": 2,
+      "status": "BOOKED",
+      "specialRequest": "Gluten-free bread basket"
+    }
+  ],
+  "upcomingReservations": [
+    {
+      "reservationId": 14,
+      "reservationCode": "RSV-20261220-0002",
+      "customerId": 2,
+      "customerName": "Maya Lin",
+      "customerPhone": "9876543211",
+      "tableId": 1,
+      "tableNumber": "T01",
+      "tableSection": "Window",
+      "tableCapacity": 2,
+      "reservationDate": "2026-12-20",
+      "startTime": "19:30:00",
+      "endTime": "21:00:00",
+      "guestCount": 2,
+      "status": "BOOKED",
+      "specialRequest": "Gluten-free bread basket"
+    },
+    {
+      "reservationId": 15,
+      "reservationCode": "RSV-20261221-0001",
+      "customerId": 5,
+      "customerName": "Lucas Fernandez",
+      "customerPhone": "9876543214",
+      "tableId": 8,
+      "tableNumber": "T08",
+      "tableSection": "Patio",
+      "tableCapacity": 8,
+      "reservationDate": "2026-12-21",
+      "startTime": "19:00:00",
+      "endTime": "21:30:00",
+      "guestCount": 7,
+      "status": "BOOKED",
+      "specialRequest": "Outdoor heaters if chilly"
+    }
+  ],
+  "totalCustomers": 12,
+  "totalMenuItems": 18,
+  "availableMenuItems": 16,
+  "totalCategories": 6
+}
+
+======================================================================
+2. GET — Check Table Availability (Expected 200 OK)
+REQUEST : GET http://localhost:8080/api/reservations/availability?date=2026-12-28&startTime=18:00:00&endTime=19:30:00&guests=4
+RESPONSE: HTTP 200 
+BODY    :
+[
+  {
+    "tableId": 3,
+    "tableNumber": "T03",
+    "seatingCapacity": 4,
+    "sectionName": "Main Hall",
+    "tableStatus": "OCCUPIED"
+  },
+  {
+    "tableId": 4,
+    "tableNumber": "T04",
+    "seatingCapacity": 4,
+    "sectionName": "Main Hall",
+    "tableStatus": "AVAILABLE"
+  },
+  {
+    "tableId": 5,
+    "tableNumber": "T05",
+    "seatingCapacity": 4,
+    "sectionName": "Main Hall",
+    "tableStatus": "RESERVED"
+  },
+  {
+    "tableId": 6,
+    "tableNumber": "T06",
+    "seatingCapacity": 6,
+    "sectionName": "Main Hall",
+    "tableStatus": "AVAILABLE"
+  },
+  {
+    "tableId": 7,
+    "tableNumber": "T07",
+    "seatingCapacity": 6,
+    "sectionName": "Patio",
+    "tableStatus": "RESERVED"
+  },
+  {
+    "tableId": 8,
+    "tableNumber": "T08",
+    "seatingCapacity": 8,
+    "sectionName": "Patio",
+    "tableStatus": "AVAILABLE"
+  },
+  {
+    "tableId": 9,
+    "tableNumber": "T09",
+    "seatingCapacity": 12,
+    "sectionName": "Private Dining",
+    "tableStatus": "RESERVED"
+  }
+]
+
+======================================================================
+3. POST — Create Reservation (Expected 201 Created)
+REQUEST : POST http://localhost:8080/api/reservations
+PAYLOAD :
+{
+  "customerId": 1,
+  "tableId": 4,
+  "reservationDate": "2026-12-28",
+  "startTime": "18:00:00",
+  "endTime": "19:30:00",
+  "guestCount": 4,
+  "specialRequest": "Postman/API evaluation demo booking"
+}
+RESPONSE: HTTP 201 
+LOCATION: http://localhost:8080/api/reservations/17
+BODY    :
+{
+  "reservationId": 17,
+  "reservationCode": "RSV-20261228-0001",
+  "customerId": 1,
+  "customerName": "Aarav Sharma",
+  "customerPhone": "9876543210",
+  "tableId": 4,
+  "tableNumber": "T04",
+  "tableSection": "Main Hall",
+  "tableCapacity": 4,
+  "reservationDate": "2026-12-28",
+  "startTime": "18:00:00",
+  "endTime": "19:30:00",
+  "guestCount": 4,
+  "status": "BOOKED",
+  "specialRequest": "Postman/API evaluation demo booking"
+}
+
+======================================================================
+4. POST — Overlapping Reservation (Expected 409 Conflict)
+REQUEST : POST http://localhost:8080/api/reservations
+PAYLOAD :
+{
+  "customerId": 2,
+  "tableId": 4,
+  "reservationDate": "2026-12-28",
+  "startTime": "19:00:00",
+  "endTime": "20:30:00",
+  "guestCount": 2
+}
+RESPONSE: HTTP 409 
+BODY    :
+{
+  "timestamp": "2026-12-20T12:11:59.107074Z",
+  "status": 409,
+  "error": "Conflict",
+  "message": "Table 'T04' already has an overlapping reservation on 2026-12-28 between 19:00 and 20:30",
+  "path": "/api/reservations",
+  "fieldErrors": [
+    {
+      "field": "tableId",
+      "message": "Table is already booked for an overlapping time slot"
+    }
+  ]
+}
+
+======================================================================
+5. POST — Over-Capacity Reservation (Expected 422)
+REQUEST : POST http://localhost:8080/api/reservations
+PAYLOAD :
+{
+  "customerId": 2,
+  "tableId": 4,
+  "reservationDate": "2026-12-28",
+  "startTime": "20:00:00",
+  "endTime": "21:30:00",
+  "guestCount": 8
+}
+RESPONSE: HTTP 422 
+BODY    :
+{
+  "timestamp": "2026-12-20T12:11:59.119053300Z",
+  "status": 422,
+  "error": "Unprocessable Content",
+  "message": "Guest count (8) exceeds table 'T04' seating capacity (4)",
+  "path": "/api/reservations",
+  "fieldErrors": [
+    {
+      "field": "guestCount",
+      "message": "Guest count exceeds table capacity of 4"
+    }
+  ]
+}
+
+======================================================================
+6. PUT — Update Reservation #17 (Expected 200 OK)
+REQUEST : PUT http://localhost:8080/api/reservations/17
+PAYLOAD :
+{
+  "customerId": 1,
+  "tableId": 4,
+  "reservationDate": "2026-12-28",
+  "startTime": "18:30:00",
+  "endTime": "20:00:00",
+  "guestCount": 4,
+  "specialRequest": "Updated slot via PUT (self excluded from overlap check)"
+}
+RESPONSE: HTTP 200 
+BODY    :
+{
+  "reservationId": 17,
+  "reservationCode": "RSV-20261228-0001",
+  "customerId": 1,
+  "customerName": "Aarav Sharma",
+  "customerPhone": "9876543210",
+  "tableId": 4,
+  "tableNumber": "T04",
+  "tableSection": "Main Hall",
+  "tableCapacity": 4,
+  "reservationDate": "2026-12-28",
+  "startTime": "18:30:00",
+  "endTime": "20:00:00",
+  "guestCount": 4,
+  "status": "BOOKED",
+  "specialRequest": "Updated slot via PUT (self excluded from overlap check)"
+}
+
+======================================================================
+7. PATCH — Cancel Reservation #17 (Expected 200 OK)
+REQUEST : PATCH http://localhost:8080/api/reservations/17/cancel
+RESPONSE: HTTP 200 
+BODY    :
+{
+  "reservationId": 17,
+  "reservationCode": "RSV-20261228-0001",
+  "customerId": 1,
+  "customerName": "Aarav Sharma",
+  "customerPhone": "9876543210",
+  "tableId": 4,
+  "tableNumber": "T04",
+  "tableSection": "Main Hall",
+  "tableCapacity": 4,
+  "reservationDate": "2026-12-28",
+  "startTime": "18:30:00",
+  "endTime": "20:00:00",
+  "guestCount": 4,
+  "status": "CANCELLED",
+  "specialRequest": "Updated slot via PUT (self excluded from overlap check)"
+}
+
+======================================================================
+8. DELETE — Delete Test Reservation #17 (Expected 204 No Content)
+REQUEST : DELETE http://localhost:8080/api/reservations/17
+RESPONSE: HTTP 204 
+BODY    :
+(empty body)

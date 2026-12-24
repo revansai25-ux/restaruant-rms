@@ -236,6 +236,7 @@ export class ShellComponent {
     { label: 'Menu Management', route: '/menu', icon: 'restaurant_menu' },
     { label: 'Dining Tables', route: '/tables', icon: 'table_restaurant' },
     { label: 'Customers', route: '/customers', icon: 'people' },
+    { label: 'API Console', route: '/api-console', icon: 'terminal' },
   ];
 
   constructor() {

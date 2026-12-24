@@ -66,6 +66,14 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'api-console',
+        title: 'API Verification Console — BistroRMS',
+        loadComponent: () =>
+          import('./features/api-console/api-console.component').then(
+            (m) => m.ApiConsoleComponent
+          ),
+      },
+      {
         path: 'not-found',
         title: 'Page Not Found — BistroRMS',
         loadComponent: () =>
